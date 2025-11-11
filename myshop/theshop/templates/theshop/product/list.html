@@ -1,0 +1,42 @@
+{% extends "theshop/base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if category %}{{ category.name }}{% else %}Products{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-3">
+    <h3>Categories</h3>
+    <ul class="list-group">
+      <a href="{% url "theshop:product_list" %}" class="list-group-item list-group-item-action {% if not category %}active{% endif %}">All</a>
+      {% for c in categories %}
+        <a href="{{ c.get_absolute_url }}" class="list-group-item list-group-item-action {% if category.slug == c.slug %}active{% endif %}">
+          {{ c.name }}
+        </a>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="col-md-9">
+    <h1>{% if category %}{{ category.name }}{% else %}Products{% endif %}</h1>
+    <div class="row">
+      {% for product in products %}
+        <div class="col-md-4 mb-4">
+          <div class="card">
+            <a href="{{ product.get_absolute_url }}">
+              <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static "img/no_image.png" %}{% endif %}" class="card-img-top" alt="{{ product.name }}">
+            </a>
+            <div class="card-body">
+              <h5 class="card-title">
+                <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+              </h5>
+              <p class="card-text">${{ product.price }}</p>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

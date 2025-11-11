@@ -1,0 +1,59 @@
+{% extends "theshop/base.html" %}
+{% load static %}
+
+{% block title %}
+  {{ product.name }}
+{% endblock %}
+
+{% block content %}
+  <div class="row">
+    <div class="col-md-6">
+      <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static "img/no_image.png" %}{% endif %}" class="img-fluid">
+    </div>
+    <div class="col-md-6">
+      <h1>{{ product.name }}</h1>
+      <h2>
+        <a href="{{ product.category.get_absolute_url }}">{{ product.category }}</a>
+      </h2>
+      <p class="price">${{ product.price }}</p>
+      <p>{{ product.description|linebreaks }}</p>
+      <form id="add-to-cart-form" action="{% url "cart:cart_add" product.id %}" method="post">
+        {% csrf_token %}
+        {{ cart_product_form.as_p }}
+        <input type="submit" value="Add to cart" class="btn btn-primary">
+      </form>
+
+<script>
+  document.getElementById('add-to-cart-form').addEventListener('submit', function(event) {
+    event.preventDefault();
+    const form = event.target;
+    const formData = new FormData(form);
+    fetch(form.action, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}'
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.status === 'ok') {
+        const cartElement = document.querySelector('.cart');
+        if (data.total_items > 0) {
+          cartElement.innerHTML = `
+            Your cart:
+            <a href="{% url "cart:cart_detail" %}">
+              ${data.total_items} item${data.total_items > 1 ? 's' : ''},
+              $${data.total_price}
+            </a>
+          `;
+        } else {
+          cartElement.innerHTML = 'Your cart is empty.';
+        }
+      }
+    });
+  });
+</script>
+    </div>
+  </div>
+{% endblock %}
